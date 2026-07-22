@@ -13,74 +13,76 @@ const UserCard = ({ user }) => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="bg-gray-800/60 rounded-xl p-6 shadow-lg border border-gray-700/50
-                 hover:shadow-2xl hover:border-secondary transition-all duration-300 transform hover:-translate-y-1 flex flex-col h-full"
+      transition={{ duration: 0.35 }}
+      className="bg-slate-900/40 backdrop-blur-md rounded-2xl p-6 shadow-lg border border-white/5
+                 hover:shadow-glow-secondary/5 hover:border-secondary/40 transition-all duration-300 transform hover:-translate-y-1 flex flex-col h-full group"
     >
-      <Link to={`/profile/${user._id}`} className="block h-full">
+      <Link to={`/profile/${user._id}`} className="block h-full flex flex-col">
         <div className="flex items-center gap-4 mb-4">
           {user.profile?.avatar ? (
-            <img src={user.profile.avatar} alt="Avatar" className="w-16 h-16 rounded-full object-cover border-2 border-primary" />
+            <img src={user.profile.avatar} alt="Avatar" className="w-14 h-14 rounded-full object-cover border-2 border-secondary/50 group-hover:border-secondary transition-colors duration-200" />
           ) : (
-            <UserIcon className="h-16 w-16 text-gray-500 bg-gray-700 rounded-full p-2 flex-shrink-0" />
+            <div className="w-14 h-14 bg-slate-950/40 rounded-full border border-white/10 flex items-center justify-center flex-shrink-0 group-hover:border-secondary transition-colors duration-200">
+              <UserIcon className="h-6 w-6 text-slate-500" />
+            </div>
           )}
           <div>
-            <h3 className="text-3xl font-bold text-white font-heading leading-tight">
+            <h3 className="text-xl font-bold text-white font-heading leading-tight group-hover:text-secondary transition-colors duration-200">
               {displayName}
             </h3>
             {user.profile?.major && (
-              <p className="text-gray-400 text-sm">Major: {user.profile.major}</p>
+              <p className="text-mutedtext text-xs mt-0.5">Major: {user.profile.major}</p>
             )}
           </div>
         </div>
 
         {user.profile?.bio && (
-          <p className="text-lighttext text-lg mb-4 line-clamp-3">
+          <p className="text-mutedtext text-sm mb-5 leading-relaxed line-clamp-3">
             {user.profile.bio}
           </p>
         )}
 
-        <div className="space-y-2 text-sm text-gray-300 mb-6 flex-grow">
+        <div className="space-y-2.5 text-xs text-slate-400 mb-6 border-t border-white/5 pt-4 flex-grow">
           {displayLocation && (
             <p className="flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-accent" />
-              Location: <span className="text-white font-medium">{displayLocation}</span>
+              <MapPin className="h-4 w-4 text-accent" />
+              Location: <span className="text-slate-200 font-medium">{displayLocation}</span>
             </p>
           )}
           {displayUniversity && (
             <p className="flex items-center gap-2">
-              <University className="h-5 w-5 text-accent" />
-              University: <span className="text-white font-medium">{displayUniversity}</span>
+              <University className="h-4 w-4 text-accent" />
+              University: <span className="text-slate-200 font-medium">{displayUniversity}</span>
             </p>
           )}
           {user.profile?.linkedin && (
-            <a href={user.profile.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-blue-400">
-              <Linkedin className="h-5 w-5 text-accent" />
-              LinkedIn
+            <a href={user.profile.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-secondary transition-colors">
+              <Linkedin className="h-4 w-4 text-accent" />
+              <span className="text-slate-200 font-medium hover:underline">LinkedIn Profile</span>
             </a>
           )}
           {user.profile?.github && (
-            <a href={user.profile.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-blue-400">
-              <Github className="h-5 w-5 text-accent" />
-              GitHub
+            <a href={user.profile.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-secondary transition-colors">
+              <Github className="h-4 w-4 text-accent" />
+              <span className="text-slate-200 font-medium hover:underline">GitHub Profile</span>
             </a>
           )}
         </div>
 
         {skillsCount > 0 && (
-          <div className="mt-auto pt-4 border-t border-gray-700/50">
-            <p className="text-gray-400 text-sm mb-2">Skills:</p>
-            <div className="flex flex-wrap gap-2">
-              {user.profile.skills.slice(0, 5).map((skill, index) => ( // Show first 5 skills
-                <span key={index} className="bg-primary/20 text-primary text-xs font-semibold px-2.5 py-0.5 rounded-full">
+          <div className="mt-auto pt-4 border-t border-white/5">
+            <p className="text-slate-500 text-[10px] font-bold uppercase tracking-wider mb-2.5">Skills</p>
+            <div className="flex flex-wrap gap-1.5">
+              {user.profile.skills.slice(0, 4).map((skill, index) => ( // Show first 4 skills
+                <span key={index} className="bg-secondary/10 border border-secondary/20 text-secondary text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full tracking-wider">
                   {skill}
                 </span>
               ))}
-              {skillsCount > 5 && (
-                <span className="bg-gray-600/20 text-gray-400 text-xs font-semibold px-2.5 py-0.5 rounded-full">
-                  +{skillsCount - 5} more
+              {skillsCount > 4 && (
+                <span className="bg-slate-800/40 border border-white/5 text-mutedtext text-[10px] font-bold uppercase px-2 py-0.5 rounded-full tracking-wider">
+                  +{skillsCount - 4} more
                 </span>
               )}
             </div>

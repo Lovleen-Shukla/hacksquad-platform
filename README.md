@@ -16,41 +16,35 @@
 
 ## 🧠 Overview
 
-HackTeam is a **real-time hackathon collaboration platform** that helps developers:
-- 👥 Discover and join teams
-- 💬 Communicate instantly via live chat
-- ⭐ Build credibility through peer reviews
-- 🔔 Stay updated with real-time notifications
+HackTeam is a **real-time hackathon collaboration platform** that helps developers connect, form teams, message instantly, and coordinate hacks. 
 
-Built with a **scalable MERN architecture + Socket.IO**, it delivers a fast, responsive, and collaborative experience.
+During our recent updates, the entire platform underwent a massive visual and functional overhaul:
+* **🌌 Premium Dark Glassmorphic Design:** The UI is redesigned with a `#080b11` deep space background, blurred ambient neon glowing blobs (violet and blue), glassy translucent card containers, and glowing hover states.
+* **💬 Real-Time WebSockets Chat:** Fully integrated Socket.IO messaging for team channels, keeping member communication instant.
+* **🔔 Live Page-Wide Toast Notifications:** Integrated React Hot Toast alerts linked directly to active Socket.IO connection rooms (e.g. `room_user_${userId}`), showing live prompts when applications are submitted, approved, or rejected.
+* **🔒 Database Capacity Protection:** Built backend validations checking team size limits, rejecting capacity reductions below active member count.
+* **⭐ Developer Peer Review Indexing:** Rate teammate skills, communication, and commitment after hackathons to establish verifiable trust scores.
 
 ---
 
-## ✨ Features
+## ✨ Key Features & Upgrades
 
-### 🔐 Authentication & Security
-- JWT-based authentication
-- Protected routes & middleware
-- Secure API access
+### 🎨 Visual & UI Overhaul (Neon Glassmorphic)
+- **Glass Card Containers:** Translucent slate panels (`backdrop-blur-md border-white/5`) across all major views.
+- **Glowing Elements & Gradients:** Gradient heading titles and glowing button active states.
+- **Custom Form Selects:** Standard options styled with a dark system display background.
 
-### 👤 User System
-- Developer profiles
-- Skill discovery & exploration
+### 💬 Real-Time Socket Communication
+- **Team Room Chat:** Live messaging in details views.
+- **Automatic User Socket Rooms:** Connects user IDs automatically on mount/login.
 
-### 🤝 Team Collaboration
-- Create / join / manage teams
-- Team details & member tracking
-
-### 💬 Real-Time Communication
-- Socket.IO powered chat
-- Instant team messaging
-
-### 🔔 Notifications
-- Live alerts for activity/events
+### 🛡️ Core Backend Logic & Validations
+- **Team Size Safeguard:** Prevents leaders from shrinking maximum capacity below current member size.
+- **Route Shadowing Resolution:** Reordered notification routes to prevent database ID CastError conflicts when marking all notifications as read.
+- **JWT-Secure Routes:** Protected endpoints for profiles, teams, reviews, and notifications.
 
 ### ⭐ Peer Reviews
-- Rate teammates
-- Build trust & credibility
+- Teammate reviews with customized averages.
 
 ---
 

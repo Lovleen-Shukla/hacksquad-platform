@@ -100,20 +100,24 @@ const UserListPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-darkbg pt-20 pb-10 px-4 sm:px-6 lg:px-8">
-      <div className="container mx-auto max-w-7xl">
+    <div className="min-h-screen bg-[#080b11] pt-28 pb-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-secondary/5 rounded-full filter blur-[100px] pointer-events-none"></div>
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-primary/5 rounded-full filter blur-[100px] pointer-events-none"></div>
+
+      <div className="container mx-auto max-w-7xl relative z-10">
         <motion.h1
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="text-4xl md:text-5xl font-bold text-white mb-8 font-heading text-center md:text-left"
+          className="text-4xl md:text-5xl font-black bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent mb-10 font-heading text-center md:text-left tracking-tight flex items-center justify-center md:justify-start gap-3"
         >
-          <UsersIcon className="inline-block h-10 w-10 mr-3 text-primary" />
+          <UsersIcon className="h-9 w-9 text-primary filter drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]" />
           Explore Hackers
         </motion.h1>
 
         {/* Search and Filter Controls */}
-        <div className="bg-gray-800/60 rounded-xl p-6 mb-8 shadow-lg border border-gray-700/50">
+        <div className="bg-slate-900/40 border border-white/5 backdrop-blur-md rounded-2xl p-6 mb-8 shadow-xl">
           <div className="flex flex-col md:flex-row gap-4 mb-4">
             <div className="flex-grow">
               <Input
@@ -129,7 +133,7 @@ const UserListPage = () => {
             <Button
               variant="secondary"
               onClick={() => setShowFilters(!showFilters)}
-              className="md:hidden flex-shrink-0"
+              className="md:hidden flex-shrink-0 border border-white/10"
               icon={SlidersHorizontal}
             >
               Filters
@@ -175,17 +179,17 @@ const UserListPage = () => {
                 name="experienceLevel"
                 value={filters.experienceLevel}
                 onChange={handleFilterChange}
-                className="bg-white/10 border border-white/20 rounded-lg text-lighttext p-3 focus:outline-none focus:ring-2 focus:ring-secondary"
+                className="bg-white/5 border border-white/10 rounded-lg text-lighttext p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300"
               >
-                <option value="">All Exp. Levels</option>
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
-                <option value="mixed">Mixed</option>
+                <option value="" className="bg-[#0b0f19] text-lighttext">All Exp. Levels</option>
+                <option value="beginner" className="bg-[#0b0f19] text-lighttext">Beginner</option>
+                <option value="intermediate" className="bg-[#0b0f19] text-lighttext">Intermediate</option>
+                <option value="advanced" className="bg-[#0b0f19] text-lighttext">Advanced</option>
+                <option value="mixed" className="bg-[#0b0f19] text-lighttext">Mixed</option>
               </select>
             </div>
             {(searchQuery || Object.values(filters).some(val => val)) && (
-              <Button variant="outline" icon={XCircle} onClick={clearFilters} className="mt-4 md:mt-0 flex-shrink-0">
+              <Button variant="outline" icon={XCircle} onClick={clearFilters} className="mt-4 md:mt-0 flex-shrink-0 border border-white/10">
                 Clear Filters
               </Button>
             )}
@@ -202,7 +206,7 @@ const UserListPage = () => {
             className="fixed inset-0 bg-darkbg/95 backdrop-blur-md z-50 p-6 md:hidden flex flex-col"
           >
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-3xl font-bold text-white">Filters</h2>
+              <h2 className="text-3xl font-bold text-white font-heading">Filters</h2>
               <Button variant="secondary" onClick={() => setShowFilters(false)} icon={XCircle}>
                 Close
               </Button>
@@ -228,20 +232,20 @@ const UserListPage = () => {
                 name="experienceLevel"
                 value={filters.experienceLevel}
                 onChange={handleFilterChange}
-                className="bg-white/10 border border-white/20 rounded-lg text-lighttext p-3 w-full focus:outline-none focus:ring-2 focus:ring-secondary"
+                className="bg-white/5 border border-white/10 rounded-lg text-lighttext p-3 w-full focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-300"
               >
-                <option value="">All Exp. Levels</option>
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
-                <option value="mixed">Mixed</option>
+                <option value="" className="bg-[#0b0f19]">All Exp. Levels</option>
+                <option value="beginner" className="bg-[#0b0f19]">Beginner</option>
+                <option value="intermediate" className="bg-[#0b0f19]">Intermediate</option>
+                <option value="advanced" className="bg-[#0b0f19]">Advanced</option>
+                <option value="mixed" className="bg-[#0b0f19]">Mixed</option>
               </select>
             </div>
-            <div className="mt-auto pt-6 border-t border-gray-700/50">
-              <Button onClick={() => { fetchUsers(); setShowFilters(false); }} className="w-full">
+            <div className="mt-auto pt-6 border-t border-white/5">
+              <Button onClick={() => { fetchUsers(); setShowFilters(false); }} className="w-full bg-gradient-to-r from-primary to-secondary border-none">
                 Apply Filters
               </Button>
-              <Button variant="outline" onClick={() => { clearFilters(); setShowFilters(false); }} className="w-full mt-3">
+              <Button variant="outline" onClick={() => { clearFilters(); setShowFilters(false); }} className="w-full mt-3 border border-white/10">
                 Clear Filters
               </Button>
             </div>

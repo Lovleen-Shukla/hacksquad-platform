@@ -39,6 +39,21 @@ router.get('/', auth, async (req, res) => {
   }
 });
 
+// Mark all notifications as read for the authenticated user
+router.put('/read-all', auth, async (req, res) => {
+  try {
+    await Notification.updateMany(
+      { recipient: req.user.id, isRead: false }, // Only mark unread ones
+      { isRead: true }
+    );
+
+    res.json({ message: 'All notifications marked as read' });
+  } catch (error) {
+    console.error('Error marking all notifications as read:', error);
+    res.status(500).json({ error: error.message || 'Server error marking all notifications as read' });
+  }
+});
+
 // Mark a specific notification as read
 router.put('/:id/read', auth, async (req, res) => {
   try {
@@ -56,21 +71,6 @@ router.put('/:id/read', auth, async (req, res) => {
   } catch (error) {
     console.error('Error marking notification as read:', error);
     res.status(500).json({ error: error.message || 'Server error marking notification as read' });
-  }
-});
-
-// Mark all notifications as read for the authenticated user
-router.put('/read-all', auth, async (req, res) => {
-  try {
-    await Notification.updateMany(
-      { recipient: req.user.id, isRead: false }, // Only mark unread ones
-      { isRead: true }
-    );
-
-    res.json({ message: 'All notifications marked as read' });
-  } catch (error) {
-    console.error('Error marking all notifications as read:', error);
-    res.status(500).json({ error: error.message || 'Server error marking all notifications as read' });
   }
 });
 

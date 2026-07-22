@@ -17,6 +17,10 @@ class SocketService {
 
     this.socket.on('connect', () => {
       console.log('Connected to server');
+      const userId = localStorage.getItem('userId');
+      if (userId) {
+        this.socket.emit('join_user', userId);
+      }
     });
 
     this.socket.on('disconnect', () => {

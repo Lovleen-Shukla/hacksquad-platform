@@ -20,13 +20,13 @@ const Button = ({
   `;
 
   const variants = {
-    primary: `bg-gradient-to-r from-blue-500 to-purple-500 text-white
-              hover:from-blue-600 hover:to-purple-600 focus:ring-blue-400`,
-    secondary: `bg-gray-700 text-lighttext hover:bg-gray-600 focus:ring-gray-500`,
-    outline: `border border-primary text-primary hover:bg-primary hover:text-white focus:ring-primary`,
+    primary: `bg-gradient-to-r from-primary to-secondary text-white
+              hover:shadow-glow-primary focus:ring-primary/50 border border-transparent`,
+    secondary: `bg-white/5 border border-white/10 text-lighttext hover:bg-white/10 hover:border-white/20 focus:ring-white/10`,
+    outline: `border border-primary/50 text-lighttext hover:border-primary hover:bg-primary/10 focus:ring-primary/30`,
   };
 
-  const disabledStyles = `opacity-50 cursor-not-allowed`;
+  const disabledStyles = `opacity-40 cursor-not-allowed`;
 
   return (
     <motion.button
@@ -34,8 +34,9 @@ const Button = ({
       onClick={onClick}
       className={`${baseStyles} ${variants[variant]} ${disabled ? disabledStyles : ''} ${className}`}
       disabled={disabled}
-      whileHover={disabled ? {} : { scale: 1.02, transition: { duration: 0.1 } }}
-      whileTap={disabled ? {} : { scale: 0.98, transition: { duration: 0.1 } }}
+      whileHover={disabled ? {} : { y: -1, scale: 1.01 }}
+      whileTap={disabled ? {} : { scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 400, damping: 15 }}
       {...props}
     >
       {Icon && <Icon className="h-5 w-5" />}

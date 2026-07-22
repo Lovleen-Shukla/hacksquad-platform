@@ -268,18 +268,22 @@ const ProfilePage = () => {
   const isOwnProfile = currentUser && (id === currentUser.id || !id);
 
   return (
-    <div className="min-h-screen bg-darkbg pt-20 pb-10 px-4 sm:px-6 lg:px-8">
-      <div className="container mx-auto max-w-5xl">
+    <div className="min-h-screen bg-[#080b11] text-lighttext pt-24 pb-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      {/* Ambient Background Glow Blobs */}
+      <div className="absolute top-1/4 left-1/10 w-96 h-96 bg-primary/10 rounded-full blur-3xl -z-10 animate-pulse-slow"></div>
+      <div className="absolute bottom-1/4 right-1/10 w-96 h-96 bg-secondary/10 rounded-full blur-3xl -z-10 animate-pulse-slow"></div>
+
+      <div className="container mx-auto max-w-5xl relative z-10">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="bg-gray-800/60 rounded-xl p-8 shadow-lg border border-gray-700/50"
+          className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-2xl p-6 sm:p-8 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
         >
           {/* Profile Header */}
           <div className="flex flex-col md:flex-row items-center md:justify-between mb-8">
-            <h1 className="text-4xl md:text-5xl font-bold text-white font-heading mb-4 md:mb-0">
-              <UserIcon className="inline-block h-10 w-10 mr-3 text-primary" />
+            <h1 className="text-4xl md:text-5xl font-bold font-heading mb-4 md:mb-0 bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+              <UserIcon className="inline-block h-10 w-10 mr-3 text-primary filter drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]" />
               {isOwnProfile ? 'My Profile' : `${profileUser.profile?.firstName || profileUser.username}'s Profile`}
             </h1>
             {isOwnProfile && (
@@ -337,7 +341,7 @@ const ProfilePage = () => {
             </div>
 
             {/* Basic Info */}
-            <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 border-t border-gray-700/50 pt-6">
+            <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 border-t border-white/5 pt-6">
               <Info className="h-7 w-7 text-secondary" /> Basic Info
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -350,27 +354,22 @@ const ProfilePage = () => {
                 <textarea
                   id="bio"
                   placeholder="Tell us about yourself..."
-                  className="w-full h-24 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 p-4 focus:outline-none focus:ring-2 focus:ring-secondary resize-y"
+                  className="w-full h-24 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 p-4 focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-transparent transition-all duration-200 resize-y"
                   {...register('profile.bio')}
                   disabled={!isEditing}
                 ></textarea>
               </div>
-              <Input label="Location" id="location" {...register('profile.location')} icon={MapPin} disabled={!isEditing} />
-              <Input label="University" id="university" {...register('profile.university')} icon={University} disabled={!isEditing} />
-              <Input label="Year of Study" id="yearOfStudy" {...register('profile.yearOfStudy')} disabled={!isEditing} />
-              <Input label="Major" id="major" {...register('profile.major')} disabled={!isEditing} />
-              <Input label="Experience" id="experience" {...register('profile.experience')} disabled={!isEditing} />
             </div>
 
             {/* Skills and Interests */}
-            <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 border-t border-gray-700/50 pt-6">
+            <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 border-t border-white/5 pt-6">
               <Code className="h-7 w-7 text-primary" /> Skills & Interests
             </h2>
             <Input label="Skills (comma-separated)" id="skills" placeholder="e.g., React, Python, ML" {...register('profile.skills')} disabled={!isEditing} />
             <Input label="Interests (comma-separated)" id="interests" placeholder="e.g., AI, Web3, Fintech" {...register('profile.interests')} disabled={!isEditing} />
 
             {/* Social Links */}
-            <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 border-t border-gray-700/50 pt-6">
+            <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 border-t border-white/5 pt-6">
               <LinkIcon className="h-7 w-7 text-accent" /> Social Links
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -385,11 +384,11 @@ const ProfilePage = () => {
             </div>
 
             {/* Achievements */}
-            <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 border-t border-gray-700/50 pt-6">
+            <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 border-t border-white/5 pt-6">
               <Award className="h-7 w-7 text-primary" /> Achievements
             </h2>
             {achievementsFields.map((field, index) => (
-              <motion.div key={field.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-gray-900/50 p-4 rounded-lg space-y-3">
+              <motion.div key={field.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-white/5 border border-white/5 rounded-xl p-5 space-y-4 mb-4">
                 <Input label={`Achievement Title ${index + 1}`} id={`achievementTitle-${index}`} {...register(`profile.achievements.${index}.title`)} disabled={!isEditing} />
                 <div className="space-y-2">
                   <label htmlFor={`achievementDescription-${index}`} className="block text-gray-400 text-sm font-medium mb-2">Description</label>
@@ -422,11 +421,11 @@ const ProfilePage = () => {
             )}
 
             {/* Projects */}
-            <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 border-t border-gray-700/50 pt-6">
+            <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 border-t border-white/5 pt-6">
               <Code className="h-7 w-7 text-secondary" /> Projects
             </h2>
             {projectsFields.map((field, index) => (
-              <motion.div key={field.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-gray-900/50 p-4 rounded-lg space-y-3">
+              <motion.div key={field.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-white/5 border border-white/5 rounded-xl p-5 space-y-4 mb-4">
                 <Input label={`Project Name ${index + 1}`} id={`projectName-${index}`} {...register(`profile.projects.${index}.name`)} disabled={!isEditing} />
                 <div className="space-y-2">
                   <label htmlFor={`projectDescription-${index}`} className="block text-gray-400 text-sm font-medium mb-2">Description</label>
@@ -455,11 +454,11 @@ const ProfilePage = () => {
             )}
 
             {/* Hackathons Attended */}
-            <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 border-t border-gray-700/50 pt-6">
+            <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 border-t border-white/5 pt-6">
               <Calendar className="h-7 w-7 text-accent" /> Hackathons Attended
             </h2>
             {hackathonsAttendedFields.map((field, index) => (
-              <motion.div key={field.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-gray-900/50 p-4 rounded-lg space-y-3">
+              <motion.div key={field.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-white/5 border border-white/5 rounded-xl p-5 space-y-4 mb-4">
                 <Input label={`Hackathon Name ${index + 1}`} id={`hackathonAttendedName-${index}`} {...register(`profile.hackathonsAttended.${index}.name`)} disabled={!isEditing} />
                 <Input label="Position/Award" id={`hackathonAttendedPosition-${index}`} {...register(`profile.hackathonsAttended.${index}.position`)} disabled={!isEditing} />
                 <Input label="Project Name" id={`hackathonAttendedProject-${index}`} {...register(`profile.hackathonsAttended.${index}.project`)} disabled={!isEditing} />
@@ -483,7 +482,7 @@ const ProfilePage = () => {
             )}
 
             {/* Preferences */}
-            <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 border-t border-gray-700/50 pt-6">
+            <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 border-t border-white/5 pt-6">
               <Star className="h-7 w-7 text-primary" /> Team Preferences
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -491,13 +490,13 @@ const ProfilePage = () => {
                 <label htmlFor="prefTeamSize" className="block text-lighttext text-sm font-medium mb-2">Preferred Team Size</label>
                 <select
                   id="prefTeamSize"
-                  className="w-full bg-white/10 border border-white/20 rounded-lg text-lighttext p-3 focus:outline-none focus:ring-2 focus:ring-secondary"
+                  className="w-full bg-white/5 border border-white/10 rounded-lg text-lighttext p-3 focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-transparent transition-all duration-200"
                   {...register('preferences.teamSize', { valueAsNumber: true })}
                   disabled={!isEditing}
                 >
-                  <option value="">Any</option>
+                  <option value="" className="bg-[#0b0f19] text-lighttext">Any</option>
                   {[2, 3, 4, 5, 6].map(num => (
-                    <option key={num} value={num}>{num}</option>
+                    <option key={num} value={num} className="bg-[#0b0f19] text-lighttext">{num}</option>
                   ))}
                 </select>
               </div>
@@ -505,15 +504,15 @@ const ProfilePage = () => {
                 <label htmlFor="prefExperienceLevel" className="block text-lighttext text-sm font-medium mb-2">Preferred Experience Level</label>
                 <select
                   id="prefExperienceLevel"
-                  className="w-full bg-white/10 border border-white/20 rounded-lg text-lighttext p-3 focus:outline-none focus:ring-2 focus:ring-secondary"
+                  className="w-full bg-white/5 border border-white/10 rounded-lg text-lighttext p-3 focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-transparent transition-all duration-200"
                   {...register('preferences.experienceLevel')}
                   disabled={!isEditing}
                 >
-                  <option value="">Any</option>
-                  <option value="beginner">Beginner</option>
-                  <option value="intermediate">Intermediate</option>
-                  <option value="advanced">Advanced</option>
-                  <option value="mixed">Mixed</option>
+                  <option value="" className="bg-[#0b0f19] text-lighttext">Any</option>
+                  <option value="beginner" className="bg-[#0b0f19] text-lighttext">Beginner</option>
+                  <option value="intermediate" className="bg-[#0b0f19] text-lighttext">Intermediate</option>
+                  <option value="advanced" className="bg-[#0b0f19] text-lighttext">Advanced</option>
+                  <option value="mixed" className="bg-[#0b0f19] text-lighttext">Mixed</option>
                 </select>
               </div>
               <Input label="Communication Style" id="prefCommunicationStyle" placeholder="e.g., Daily stand-ups" {...register('preferences.communicationStyle')} disabled={!isEditing} />
@@ -524,7 +523,7 @@ const ProfilePage = () => {
 
             {/* Submit Button */}
             {isOwnProfile && isEditing && (
-              <Button type="submit" className="w-full text-lg h-12 mt-8" disabled={loading}>
+              <Button type="submit" className="w-full text-lg h-12 mt-8 bg-gradient-to-r from-primary to-secondary text-white border-none hover:shadow-glow-primary hover:scale-[1.01] transition-all duration-200 animate-glow" disabled={loading}>
                 {loading ? <Loader size={20} color="text-white" /> : 'Save Profile'}
               </Button>
             )}
@@ -532,9 +531,9 @@ const ProfilePage = () => {
 
           {/* Reviews Section */}
           {!isOwnProfile && (
-            <div className="mt-12 p-8 bg-gray-800/60 rounded-xl shadow-lg border border-gray-700/50">
+            <div className="mt-12 p-6 sm:p-8 bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
               <h2 className="text-3xl font-semibold text-white mb-6 flex items-center gap-2">
-                <Star className="h-7 w-7 text-yellow-400" /> Reviews for {profileUser.profile?.firstName || profileUser.username}
+                <Star className="h-7 w-7 text-yellow-400 fill-current filter drop-shadow-[0_0_6px_rgba(250,204,21,0.4)]" /> Reviews for {profileUser.profile?.firstName || profileUser.username}
               </h2>
 
               {/* Display existing reviews */}
@@ -548,7 +547,7 @@ const ProfilePage = () => {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3 }}
-                      className="bg-gray-900 rounded-lg p-4 border border-gray-700"
+                      className="bg-white/5 border border-white/5 rounded-xl p-4 transition-all duration-300 hover:border-white/10"
                     >
                       <div className="flex items-center justify-between mb-2">
                         {/* Use react-router-dom Link to navigate to reviewer's profile */}
@@ -614,7 +613,7 @@ const ProfilePage = () => {
 
               {/* Submit Review Button / Form */}
               {currentUser && !isOwnProfile && canReview && (
-                <div className="mt-8 pt-6 border-t border-gray-700/50 text-center">
+                <div className="mt-8 pt-6 border-t border-white/5 text-center">
                   <Button onClick={() => setShowReviewForm(!showReviewForm)} className="w-full md:w-auto">
                     {showReviewForm ? 'Cancel Review' : 'Submit a Review'}
                   </Button>
@@ -628,7 +627,7 @@ const ProfilePage = () => {
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
                     transition={{ duration: 0.3 }}
-                    className="mt-6 p-6 bg-gray-900 rounded-lg border border-gray-700 space-y-4 overflow-hidden"
+                    className="mt-6 p-6 bg-slate-950/80 rounded-xl border border-white/5 space-y-4 overflow-hidden"
                   >
                     <h3 className="text-xl font-semibold text-white mb-4">Your Review for {profileUser.profile?.firstName || profileUser.username}</h3>
                     <form onSubmit={handleReviewSubmit(onSubmitReview)}>
@@ -636,40 +635,40 @@ const ProfilePage = () => {
                         <label htmlFor="rating" className="block text-lighttext text-sm font-medium mb-2">Rating (1-5 Stars)</label>
                         <select
                           id="rating"
-                          className="w-full bg-white/10 border border-white/20 rounded-lg text-lighttext p-3 focus:outline-none focus:ring-2 focus:ring-secondary"
+                          className="w-full bg-white/5 border border-white/10 rounded-lg text-lighttext p-3 focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-transparent transition-all duration-200"
                           {...reviewRegister('rating', { required: 'Rating is required', min: { value: 1, message: 'Min rating is 1' }, max: { value: 5, message: 'Max rating is 5' } })}
                         >
-                          <option value="">Select a rating</option>
-                          <option value="1">1 Star - Needs work</option>
-                          <option value="2">2 Stars - Fair</option>
-                          <option value="3">3 Stars - Good</option>
-                          <option value="4">4 Stars - Very Good</option>
-                          <option value="5">5 Stars - Excellent!</option>
+                          <option value="" className="bg-[#0b0f19] text-lighttext">Select a rating</option>
+                          <option value="1" className="bg-[#0b0f19] text-lighttext">1 Star - Needs work</option>
+                          <option value="2" className="bg-[#0b0f19] text-lighttext">2 Stars - Fair</option>
+                          <option value="3" className="bg-[#0b0f19] text-lighttext">3 Stars - Good</option>
+                          <option value="4" className="bg-[#0b0f19] text-lighttext">4 Stars - Very Good</option>
+                          <option value="5" className="bg-[#0b0f19] text-lighttext">5 Stars - Excellent!</option>
                         </select>
                         {reviewErrors.rating && <p className="text-red-400 text-sm mt-1">{reviewErrors.rating.message}</p>}
                       </div>
-
+ 
                       <div>
                         <label htmlFor="teamId" className="block text-lighttext text-sm font-medium mb-2">Team Context (Optional)</label>
                         <select
                           id="teamId"
-                          className="w-full bg-white/10 border border-white/20 rounded-lg text-lighttext p-3 focus:outline-none focus:ring-2 focus:ring-secondary"
+                          className="w-full bg-white/5 border border-white/10 rounded-lg text-lighttext p-3 focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-transparent transition-all duration-200"
                           {...reviewRegister('teamId')}
                         >
-                          <option value="">No specific team</option>
+                          <option value="" className="bg-[#0b0f19] text-lighttext">No specific team</option>
                           {teamsWithReviewedUser.map(teamOption => (
-                            <option key={teamOption._id} value={teamOption._id}>{teamOption.name}</option>
+                            <option key={teamOption._id} value={teamOption._id} className="bg-[#0b0f19] text-lighttext">{teamOption.name}</option>
                           ))}
                         </select>
                         <p className="text-gray-400 text-xs mt-1">Select a team you both were members of.</p>
                       </div>
-
+ 
                       <div>
                         <label htmlFor="comment" className="block text-lighttext text-sm font-medium mb-2">Comment (Optional)</label>
                         <textarea
                           id="comment"
                           placeholder="Share your thoughts about this user..."
-                          className="w-full h-24 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 p-4 focus:outline-none focus:ring-2 focus:ring-secondary resize-y"
+                          className="w-full h-24 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 p-4 focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-transparent transition-all duration-200 resize-y"
                           {...reviewRegister('comment', { maxLength: { value: 500, message: 'Comment too long' } })}
                         ></textarea>
                         {reviewErrors.comment && <p className="text-red-400 text-sm mt-1">{reviewErrors.comment.message}</p>}

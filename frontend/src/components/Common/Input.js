@@ -14,12 +14,15 @@ const Input = ({
   ...props
 }) => {
   const inputBaseStyles = `
-    w-full pl-10 pr-4 py-3 bg-white/10 border
-    rounded-lg text-lighttext placeholder-white/50
-    focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent
-    transition-all duration-200
+    w-full pr-4 py-3 bg-white/5 border
+    rounded-lg text-lighttext placeholder-slate-500
+    focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50
+    transition-all duration-300
   `;
-  const errorStyles = error ? 'border-red-400' : 'border-white/20';
+  const errorStyles = error 
+    ? 'border-red-500/50 focus:ring-red-500/20 focus:border-red-500/50' 
+    : 'border-white/10 hover:border-white/20';
+  const paddingStyle = Icon ? 'pl-10' : 'pl-4';
 
   return (
     <div>
@@ -38,7 +41,7 @@ const Input = ({
           placeholder={placeholder}
           value={value}
           onChange={onChange}
-          className={`${inputBaseStyles} ${errorStyles} ${className}`}
+          className={`${inputBaseStyles} ${errorStyles} ${paddingStyle} ${className}`}
           {...props}
         />
       </div>

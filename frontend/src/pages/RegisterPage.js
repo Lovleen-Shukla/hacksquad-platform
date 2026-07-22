@@ -52,31 +52,31 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-blue-700 to-purple-800 flex items-center justify-center p-4 animate-fadeIn">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
-        className="bg-white/10 backdrop-blur-xl rounded-3xl p-8 w-full max-w-md
-                   border border-white/20 shadow-2xl overflow-hidden relative"
-      >
-        {/* Background blobs for visual interest */}
-        <div className="absolute -top-10 -right-10 w-48 h-48 bg-secondary rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob"></div>
-        <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-accent rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob animation-delay-2000"></div>
+    <div className="min-h-screen bg-[#04060a] flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Dynamic Background Blobs */}
+      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-secondary/10 rounded-full filter blur-[100px] pointer-events-none"></div>
+      <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[350px] h-[350px] bg-accent/5 rounded-full filter blur-[100px] pointer-events-none"></div>
 
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="bg-slate-900/40 backdrop-blur-xl rounded-3xl p-8 w-full max-w-md
+                   border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.5)] overflow-hidden relative"
+      >
         <div className="text-center mb-8 relative z-10">
           <motion.h1
-            initial={{ y: -20, opacity: 0 }}
+            initial={{ y: -10, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="text-5xl font-extrabold text-white mb-3 font-heading"
+            transition={{ delay: 0.1, duration: 0.4 }}
+            className="text-4xl font-black bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent mb-2 font-heading tracking-tight"
           >
-            Join HackTeam
+            Join HackSquad
           </motion.h1>
-          <p className="text-white/80 text-lg">Create your account to get started</p>
+          <p className="text-mutedtext text-sm font-medium">Create your account to get started</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
+        <form onSubmit={handleSubmit} className="space-y-5 relative z-10">
           <Input
             label="Username"
             id="username"
@@ -102,25 +102,25 @@ const RegisterPage = () => {
           />
 
           <div>
-            <label htmlFor="password" className="block text-white/80 text-sm font-medium mb-2">
+            <label htmlFor="password" className="block text-lighttext text-sm font-medium mb-2">
               Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/60" />
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500" />
               <input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
-                className="w-full pl-10 pr-12 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200"
+                className="w-full pl-10 pr-12 py-3 bg-white/5 border border-white/10 rounded-lg text-lighttext placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300"
                 placeholder="Must be at least 6 characters"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors duration-200"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-lighttext transition-colors duration-200"
               >
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
@@ -130,38 +130,19 @@ const RegisterPage = () => {
           <Button
             type="submit"
             disabled={localLoading}
-            className="w-full h-12 text-lg"
+            className="w-full h-12 text-base font-bold bg-gradient-to-r from-primary to-secondary border-none hover:shadow-glow-primary mt-2"
           >
             {localLoading ? <Loader size={20} color="text-white" /> : 'Register'}
           </Button>
         </form>
 
         <div className="mt-8 text-center relative z-10">
-          <p className="text-white/80">
+          <p className="text-mutedtext text-sm font-medium">
             Already have an account?{' '}
-            <Link to="/login" className="text-blue-300 hover:text-blue-200 font-medium transition-colors duration-200">
+            <Link to="/login" className="text-secondary hover:underline font-semibold transition-colors duration-200">
               Sign in
             </Link>
           </p>
-        </div>
-
-        <div className="mt-10 pt-6 border-t border-white/20 relative z-10">
-          <div className="flex justify-center space-x-4">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="p-3 bg-white/10 hover:bg-white/20 rounded-xl transition-all duration-300 flex items-center justify-center"
-            >
-              <Github className="h-6 w-6 text-white" />
-            </motion.button>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="p-3 bg-white/10 hover:bg-white/20 rounded-xl transition-all duration-300 flex items-center justify-center"
-            >
-              <Linkedin className="h-6 w-6 text-white" />
-            </motion.button>
-          </div>
         </div>
       </motion.div>
     </div>

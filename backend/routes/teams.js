@@ -139,6 +139,13 @@ router.post('/:id/apply', auth, async (req, res) => {
 
     await notification.save();
 
+    // Emit real-time notification via Socket.IO
+    const io = req.app.get('socketio');
+    if (io) {
+      await notification.populate('sender', 'username profile.firstName profile.lastName profile.avatar');
+      io.to(`room_user_${team.leader}`).emit('new_notification', notification);
+    }
+
     res.json({ message: 'Application sent successfully' });
   } catch (error) {
     console.error('Error applying to team:', error); // Added console.error
@@ -203,6 +210,13 @@ router.put('/:id/applications/:appId', auth, async (req, res) => {
 
     await notification.save();
 
+    // Emit real-time notification via Socket.IO
+    const io = req.app.get('socketio');
+    if (io) {
+      await notification.populate('sender', 'username profile.firstName profile.lastName profile.avatar');
+      io.to(`room_user_${application.user}`).emit('new_notification', notification);
+    }
+
     res.json({ message: `Application ${status} successfully` });
   } catch (error) {
     console.error('Error handling application:', error); // Added console.error
@@ -257,7 +271,18 @@ router.put('/:id', auth, async (req, res) => {
     // Basic fields:
     if (updates.name !== undefined) team.name = updates.name;
     if (updates.description !== undefined) team.description = updates.description;
-    if (updates.maxMembers !== undefined) team.maxMembers = updates.maxMembers;
+    if (updates.maxMembers !== undefined) {
+      if (updates.maxMembers < team.members.length) {
+        return res.status(400).json({ error: `Cannot reduce team capacity below the current member count of ${team.members.length}.` });
+      }
+      team.maxMembers = updates.maxMembers;
+      // Auto-update recruitment status
+      if (team.members.length >= team.maxMembers) {
+        team.status = 'full';
+      } else if (team.status === 'full') {
+        team.status = 'recruiting';
+      }
+    }
     if (updates.experienceLevel !== undefined) team.experienceLevel = updates.experienceLevel;
     if (updates.isPublic !== undefined) team.isPublic = updates.isPublic;
 
@@ -360,6 +385,13 @@ router.put('/:teamId/members/:memberId', auth, async (req, res) => {
       data: { teamId: team._id }
     });
     await notification.save();
+
+    // Emit real-time notification via Socket.IO
+    const io = req.app.get('socketio');
+    if (io) {
+      await notification.populate('sender', 'username profile.firstName profile.lastName profile.avatar');
+      io.to(`room_user_${memberId}`).emit('new_notification', notification);
+    }
 
 
     // Respond with the updated team, populated for display on the frontend

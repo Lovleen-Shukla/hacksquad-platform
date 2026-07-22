@@ -24,6 +24,7 @@ const io = socketIo(server, {
 });
 
 // Middleware
+app.set('socketio', io); // Expose Socket.IO instance to routes
 app.use(helmet());
 app.use(compression());
 app.use(morgan('combined'));
@@ -68,6 +69,14 @@ app.use('/api/notifications', require('./routes/notifications'));
 // Socket.io connection handling
 io.on('connection', (socket) => {
   //console.log('User connected:', socket.id);
+
+  socket.on('join_user', (userId) => {
+    socket.join(`room_user_${userId}`);
+  });
+
+  socket.on('leave_user', (userId) => {
+    socket.leave(`room_user_${userId}`);
+  });
 
   socket.on('join_team', (teamId) => {
     socket.join(teamId);

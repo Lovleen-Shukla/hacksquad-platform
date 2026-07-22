@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
 import { authAPI } from '../services/api';
 import socketService from '../services/socket';
+import toast from 'react-hot-toast';
 
 const AuthContext = createContext();
 
@@ -56,6 +57,25 @@ const authReducer = (state, action) => {
 export const AuthProvider = ({ children }) => {
   const [state, dispatch] = useReducer(authReducer, initialState);
 
+  const setupSocket = (token) => {
+    const socket = socketService.connect(token);
+    if (socket) {
+      socket.off('new_notification');
+      socket.on('new_notification', (notification) => {
+        toast(notification.message, {
+          icon: '🔔',
+          duration: 5000,
+          style: {
+            background: '#0b0f19',
+            color: '#fff',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            borderRadius: '12px',
+          }
+        });
+      });
+    }
+  };
+
   useEffect(() => {
     const initializeAuth = async () => {
       const token = localStorage.getItem('token');
@@ -66,7 +86,7 @@ export const AuthProvider = ({ children }) => {
             type: 'LOGIN_SUCCESS',
             payload: { user: response.data, token }
           });
-          socketService.connect(token);
+          setupSocket(token);
         } catch (error) {
           localStorage.removeItem('token');
           dispatch({ type: 'LOGIN_FAILURE', payload: 'Invalid token' });
@@ -93,7 +113,7 @@ export const AuthProvider = ({ children }) => {
         payload: { user, token }
       });
       
-      socketService.connect(token);
+      setupSocket(token);
       return { success: true };
     } catch (error) {
       dispatch({
@@ -118,7 +138,7 @@ export const AuthProvider = ({ children }) => {
         payload: { user, token }
       });
       
-      socketService.connect(token);
+      setupSocket(token);
       return { success: true };
     } catch (error) {
       dispatch({

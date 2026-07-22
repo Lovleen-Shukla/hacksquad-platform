@@ -216,15 +216,19 @@ const EditTeamPage = () => {
 
 
   return (
-    <div className="min-h-screen bg-darkbg pt-20 pb-10 px-4 sm:px-6 lg:px-8">
-      <div className="container mx-auto max-w-4xl">
+    <div className="min-h-screen bg-[#080b11] text-lighttext pt-24 pb-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      {/* Ambient Background Glow Blobs */}
+      <div className="absolute top-1/4 left-1/10 w-96 h-96 bg-primary/10 rounded-full blur-3xl -z-10 animate-pulse-slow"></div>
+      <div className="absolute bottom-1/4 right-1/10 w-96 h-96 bg-secondary/10 rounded-full blur-3xl -z-10 animate-pulse-slow"></div>
+
+      <div className="container mx-auto max-w-4xl relative z-10">
         <motion.h1
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="text-4xl md:text-5xl font-bold text-white mb-8 font-heading text-center"
+          className="text-4xl md:text-5xl font-bold font-heading text-center mb-8 bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent"
         >
-          <Edit className="inline-block h-10 w-10 mr-3 text-primary" />
+          <Edit className="inline-block h-10 w-10 mr-3 text-primary filter drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]" />
           Edit Team: {team.name}
         </motion.h1>
 
@@ -233,9 +237,8 @@ const EditTeamPage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.5 }}
-          className="bg-gray-800/60 rounded-xl p-8 shadow-lg border border-gray-700/50 space-y-8"
+          className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-2xl p-6 sm:p-8 shadow-[0_8px_32px_rgba(0,0,0,0.4)] space-y-8"
         >
-          {/* Basic Team Info */}
           <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2">
             <Info className="h-7 w-7 text-secondary" /> Team Details
           </h2>
@@ -253,14 +256,14 @@ const EditTeamPage = () => {
             <textarea
               id="description"
               placeholder="A brief description of your team's goals and vibe..."
-              className="w-full h-32 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 p-4 focus:outline-none focus:ring-2 focus:ring-secondary resize-y"
+              className="w-full h-32 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 p-4 focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-transparent transition-all duration-200 resize-y"
               {...register('description', { required: 'Description is required' })}
             ></textarea>
             {errors.description && <p className="text-red-400 text-sm mt-1">{errors.description.message}</p>}
           </div>
 
           {/* Hackathon Details (Optional) */}
-          <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-gray-700/50">
+          <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-white/5">
             <Calendar className="h-7 w-7 text-accent" /> Hackathon Details (Optional)
           </h2>
           <Input
@@ -296,7 +299,7 @@ const EditTeamPage = () => {
           />
 
           {/* Skills Needed */}
-          <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-gray-700/50">
+          <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-white/5">
             <Layers className="h-7 w-7 text-primary" /> Skills Needed
           </h2>
           {skillsFields.map((field, index) => (
@@ -320,7 +323,7 @@ const EditTeamPage = () => {
           </Button>
 
           {/* Roles Needed */}
-          <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-gray-700/50">
+          <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-white/5">
             <Users className="h-7 w-7 text-secondary" /> Roles Needed
           </h2>
           {rolesFields.map((field, index) => (
@@ -344,7 +347,7 @@ const EditTeamPage = () => {
           </Button>
 
           {/* Team Settings */}
-          <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-gray-700/50">
+          <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-white/5">
             <Star className="h-7 w-7 text-accent" /> Team Settings
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -354,11 +357,11 @@ const EditTeamPage = () => {
               </label>
               <select
                 id="maxMembers"
-                className="w-full bg-white/10 border border-white/20 rounded-lg text-lighttext p-3 focus:outline-none focus:ring-2 focus:ring-secondary"
+                className="w-full bg-white/5 border border-white/10 rounded-lg text-lighttext p-3 focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-transparent transition-all duration-200"
                 {...register('maxMembers', { valueAsNumber: true })}
               >
                 {[2, 3, 4, 5, 6].map(num => (
-                  <option key={num} value={num}>{num}</option>
+                  <option key={num} value={num} className="bg-[#0b0f19] text-lighttext">{num}</option>
                 ))}
               </select>
             </div>
@@ -368,13 +371,13 @@ const EditTeamPage = () => {
               </label>
               <select
                 id="experienceLevel"
-                className="w-full bg-white/10 border border-white/20 rounded-lg text-lighttext p-3 focus:outline-none focus:ring-2 focus:ring-secondary"
+                className="w-full bg-white/5 border border-white/10 rounded-lg text-lighttext p-3 focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-transparent transition-all duration-200"
                 {...register('experienceLevel')}
               >
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
-                <option value="mixed">Mixed</option>
+                <option value="beginner" className="bg-[#0b0f19] text-lighttext">Beginner</option>
+                <option value="intermediate" className="bg-[#0b0f19] text-lighttext">Intermediate</option>
+                <option value="advanced" className="bg-[#0b0f19] text-lighttext">Advanced</option>
+                <option value="mixed" className="bg-[#0b0f19] text-lighttext">Mixed</option>
               </select>
             </div>
           </div>
@@ -388,10 +391,8 @@ const EditTeamPage = () => {
             <label htmlFor="isPublic" className="ml-2 text-lighttext">
               Make team public (visible to others)
             </label>
-          </div>
-
-          {/* Project Idea (Conditional) */}
-          <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-gray-700/50">
+          </div>          {/* Project Idea (Conditional) */}
+          <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-white/5">
             <Lightbulb className="h-7 w-7 text-primary" /> Project Idea (Optional)
           </h2>
           <Input
@@ -415,7 +416,7 @@ const EditTeamPage = () => {
                 <textarea
                   id="projectDescription"
                   placeholder="Describe your project idea in detail..."
-                  className="w-full h-32 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 p-4 focus:outline-none focus:ring-2 focus:ring-secondary resize-y"
+                  className="w-full h-32 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 p-4 focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-transparent transition-all duration-200 resize-y"
                   {...register('projectIdea.description')}
                 ></textarea>
               </div>
@@ -434,7 +435,7 @@ const EditTeamPage = () => {
                   {techStackFields.length > 1 && (
                     <Button type="button" variant="secondary" onClick={() => removeTechStack(index)} className="px-3 py-2">
                       Remove
-                    </Button>
+                  </Button>
                   )}
                 </div>
               ))}
@@ -467,7 +468,7 @@ const EditTeamPage = () => {
           )}
 
           {/* Team Requirements (Optional) */}
-          <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-gray-700/50">
+          <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-white/5">
             <MessageSquare className="h-7 w-7 text-primary" /> Team Requirements (Optional)
           </h2>
           <Input
@@ -496,7 +497,7 @@ const EditTeamPage = () => {
           />
 
           {/* Tags (Optional) */}
-          <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-gray-700/50">
+          <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-white/5">
             <Hash className="h-7 w-7 text-accent" /> Tags (Optional)
           </h2>
           {tagsFields.map((field, index) => (
@@ -520,7 +521,7 @@ const EditTeamPage = () => {
           </Button>
 
           {/* Submit Button */}
-          <Button type="submit" className="w-full text-lg h-12 mt-8" disabled={loading}>
+          <Button type="submit" className="w-full text-lg h-12 mt-8 bg-gradient-to-r from-primary to-secondary text-white border-none hover:shadow-glow-primary hover:scale-[1.01] transition-all duration-200 animate-glow" disabled={loading}>
             {loading ? <Loader size={20} color="text-white" /> : 'Save Changes'}
           </Button>
         </motion.form>

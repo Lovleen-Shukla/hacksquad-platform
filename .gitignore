@@ -43,3 +43,6 @@ Thumbs.db
 
 # Backend specific ignores if not caught by global ones
 backend/uploads/ # Directory for uploaded files - should not be in Git
+
+# Local MongoDB data directory
+mongodb_data/

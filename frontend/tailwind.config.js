@@ -8,15 +8,24 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: '#6B46C1', // A deep purple
-        secondary: '#4299E1', // A vibrant blue
-        accent: '#F6AD55', // An orange for highlights
-        darkbg: '#1A202C', // Dark background for contrast
-        lighttext: '#E2E8F0', // Light text on dark backgrounds
+        primary: '#6366f1', // Electric Indigo
+        secondary: '#06b6d4', // Vibrant Cyan
+        accent: '#f43f5e', // Rose/Magenta
+        'accent-amber': '#fbbf24', // Amber/Gold
+        darkbg: '#080b11', // Deep Space Dark Background
+        cardbg: 'rgba(13, 18, 30, 0.45)', // Semi-transparent glass card
+        lighttext: '#f1f5f9', // Slate Light text
+        mutedtext: '#94a3b8', // Slate Muted text
+      },
+      boxShadow: {
+        'glow-primary': '0 0 25px rgba(99, 102, 241, 0.25)',
+        'glow-secondary': '0 0 25px rgba(6, 182, 212, 0.25)',
+        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.4)',
+        'glass-inset': 'inset 0 1px 1px rgba(255, 255, 255, 0.1)',
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'], // Or 'Roboto', 'Montserrat', etc.
-        heading: ['Montserrat', 'sans-serif'], // For titles, if different
+        sans: ['Inter', 'sans-serif'],
+        heading: ['Montserrat', 'sans-serif'],
       },
       keyframes: {
         // --- Keyframes for blob animation ---
