@@ -3,12 +3,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { useAuth } from '../context/AuthContext';
-import { usersAPI, authAPI, reviewsAPI, teamsAPI } from '../services/api';
+import { usersAPI, authAPI, reviewsAPI, teamsAPI, resolveAssetUrl } from '../services/api';
 import Loader from '../components/Common/Loader';
 import Input from '../components/Common/Input';
 import Button from '../components/Common/Button';
 import {
-  User as UserIcon, MapPin, University, Award, Code, Github, Linkedin, XCircle,
+  User as UserIcon, Award, Code, Github, Linkedin, XCircle,
   Star,
   Info,
   Calendar,
@@ -81,7 +81,8 @@ const ProfilePage = () => {
       setLoading(true);
       setError(null);
 
-      const targetUserId = id || currentUser?.id;
+      const targetUserId = id || currentUser?.id || currentUser?._id;
+      const viewerIsOwner = Boolean(currentUser && (!id || id === currentUser.id || id === currentUser._id));
 
       if (!authLoading && !targetUserId) {
         setError("Please log in to view your profile, or navigate to a specific user's profile.");
@@ -98,41 +99,48 @@ const ProfilePage = () => {
         ]);
 
         const fetchedUser = userDataResponse.data;
+        const formCopy = {
+          ...fetchedUser,
+          profile: { ...(fetchedUser.profile || {}) },
+          preferences: { ...(fetchedUser.preferences || {}) }
+        };
         setProfileUser(fetchedUser);
-        setReviews(reviewsResponse.data.reviews);
-        setReviewPagination(reviewsResponse.data.pagination);
+        setReviews(reviewsResponse.data.reviews || []);
+        setReviewPagination(reviewsResponse.data.pagination || { page: 1, limit: 5, total: 0, pages: 1 });
 
-        if (fetchedUser.profile?.skills && Array.isArray(fetchedUser.profile.skills)) { fetchedUser.profile.skills = fetchedUser.profile.skills.join(', '); }
-        if (fetchedUser.profile?.interests && Array.isArray(fetchedUser.profile.interests)) { fetchedUser.profile.interests = fetchedUser.profile.interests.join(', '); }
-        if (fetchedUser.profile?.projects) {
-          fetchedUser.profile.projects = fetchedUser.profile.projects.map(p => ({
-            ...p, techStack: p.techStack ? p.techStack.join(', ') : ''
+        if (Array.isArray(formCopy.profile.skills)) { formCopy.profile.skills = formCopy.profile.skills.join(', '); }
+        if (Array.isArray(formCopy.profile.interests)) { formCopy.profile.interests = formCopy.profile.interests.join(', '); }
+        if (Array.isArray(formCopy.profile.projects)) {
+          formCopy.profile.projects = formCopy.profile.projects.map(p => ({
+            ...p, techStack: Array.isArray(p.techStack) ? p.techStack.join(', ') : (p.techStack || '')
           }));
         }
-        // Format dates for react-hook-form defaultValues if they exist
-        if (fetchedUser.profile?.achievements) {
-          fetchedUser.profile.achievements = fetchedUser.profile.achievements.map(a => ({
-            ...a, date: a.date ? format(new Date(a.date), 'yyyy-MM-dd') : ''
-          }));
+        const safeDateInput = (d) => {
+          if (!d) return '';
+          const parsed = new Date(d);
+          return Number.isNaN(parsed.getTime()) ? '' : format(parsed, 'yyyy-MM-dd');
+        };
+        if (Array.isArray(formCopy.profile.achievements)) {
+          formCopy.profile.achievements = formCopy.profile.achievements.map(a => ({ ...a, date: safeDateInput(a.date) }));
         }
-        if (fetchedUser.profile?.hackathonsAttended) {
-          fetchedUser.profile.hackathonsAttended = fetchedUser.profile.hackathonsAttended.map(h => ({
-            ...h, date: h.date ? format(new Date(h.date), 'yyyy-MM-dd') : ''
-          }));
+        if (Array.isArray(formCopy.profile.hackathonsAttended)) {
+          formCopy.profile.hackathonsAttended = formCopy.profile.hackathonsAttended.map(h => ({ ...h, date: safeDateInput(h.date) }));
         }
 
-        reset(fetchedUser);
-        setAvatarPreview(fetchedUser.profile?.avatar || null);
+        reset(formCopy);
+        setAvatarPreview(resolveAssetUrl(fetchedUser.profile?.avatar) || null);
+        setIsEditing(false);
 
-        setIsEditing(!id || (currentUser && id === currentUser.id));
-
-        if (currentUser && !isEditing) {
+        if (currentUser && !viewerIsOwner) {
           const myTeams = await teamsAPI.getMyTeams();
           const sharedTeams = myTeams.data.filter(team =>
             team.members.some(member => member.user._id === fetchedUser._id)
           );
           setCanReview(sharedTeams.length > 0);
           setTeamsWithReviewedUser(sharedTeams);
+        } else {
+          setCanReview(false);
+          setTeamsWithReviewedUser([]);
         }
 
       } catch (err) {
@@ -146,7 +154,7 @@ const ProfilePage = () => {
 
     fetchProfileAndReviews();
 
-  }, [id, currentUser, authLoading, reviewPagination.page, reviewPagination.limit, reset, navigate, isEditing]);
+  }, [id, currentUser, authLoading, reviewPagination.page, reviewPagination.limit, reset, navigate]);
 
   const onSubmitProfile = async (data) => {
     setLoading(true);
@@ -530,7 +538,7 @@ const ProfilePage = () => {
           </form>
 
           {/* Reviews Section */}
-          {!isOwnProfile && (
+          {(!isOwnProfile || reviews.length > 0) && (
             <div className="mt-12 p-6 sm:p-8 bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
               <h2 className="text-3xl font-semibold text-white mb-6 flex items-center gap-2">
                 <Star className="h-7 w-7 text-yellow-400 fill-current filter drop-shadow-[0_0_6px_rgba(250,204,21,0.4)]" /> Reviews for {profileUser.profile?.firstName || profileUser.username}
@@ -681,6 +689,7 @@ const ProfilePage = () => {
                         <input
                           type="checkbox"
                           id="isPublicReview"
+                          defaultChecked
                           className="form-checkbox h-5 w-5 text-primary rounded border-gray-300 focus:ring-primary bg-gray-700"
                           {...reviewRegister('isPublic')}
                         />

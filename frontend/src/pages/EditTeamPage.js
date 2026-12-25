@@ -1,10 +1,10 @@
 // src/pages/EditTeamPage.js (NEW FILE - COMPLETE AND FUNCTIONAL)
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { useParams, useNavigate } from 'react-router-dom'; // Import useParams and useNavigate
 import {
-  Edit, Info, Hash, Calendar, Layers, Users, Star, MessageSquare, Plus, Trash2, Code, Lightbulb, MapPin, Award
+  Edit, Info, Hash, Calendar, Layers, Users, Star, MessageSquare, Lightbulb
 } from 'lucide-react'; // Icons
 import Input from '../components/Common/Input';
 import Button from '../components/Common/Button';
@@ -391,7 +391,8 @@ const EditTeamPage = () => {
             <label htmlFor="isPublic" className="ml-2 text-lighttext">
               Make team public (visible to others)
             </label>
-          </div>          {/* Project Idea (Conditional) */}
+          </div>
+          {/* Project Idea (Conditional) */}
           <h2 className="text-3xl font-semibold text-white mb-4 flex items-center gap-2 pt-6 border-t border-white/5">
             <Lightbulb className="h-7 w-7 text-primary" /> Project Idea (Optional)
           </h2>
@@ -435,7 +436,7 @@ const EditTeamPage = () => {
                   {techStackFields.length > 1 && (
                     <Button type="button" variant="secondary" onClick={() => removeTechStack(index)} className="px-3 py-2">
                       Remove
-                  </Button>
+                    </Button>
                   )}
                 </div>
               ))}

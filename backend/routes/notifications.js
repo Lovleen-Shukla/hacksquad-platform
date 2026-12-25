@@ -39,6 +39,17 @@ router.get('/', auth, async (req, res) => {
   }
 });
 
+// Get unread notifications count for the authenticated user
+router.get('/unread-count', auth, async (req, res) => {
+  try {
+    const count = await Notification.countDocuments({ recipient: req.user.id, isRead: false });
+    res.json({ count });
+  } catch (error) {
+    console.error('Error fetching unread count:', error);
+    res.status(500).json({ error: error.message || 'Server error fetching unread count' });
+  }
+});
+
 // Mark all notifications as read for the authenticated user
 router.put('/read-all', auth, async (req, res) => {
   try {

@@ -26,7 +26,7 @@ const AboutPage = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2, duration: 0.5 }}
-            className="text-lg text-slate-405 max-w-3xl mx-auto leading-relaxed"
+            className="text-lg text-slate-400 max-w-3xl mx-auto leading-relaxed"
           >
             HackSquad is a premier platform designed to bridge the gap between talented developers and successful 
             hackathon projects. We believe that the best innovation happens when the right people find each other.

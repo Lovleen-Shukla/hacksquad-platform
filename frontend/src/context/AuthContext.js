@@ -1,16 +1,27 @@
 // src/context/AuthContext.js
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
-import { authAPI } from '../services/api';
+import React, { createContext, useContext, useReducer, useEffect, useCallback } from 'react';
+import { authAPI, notificationsAPI } from '../services/api';
 import socketService from '../services/socket';
 import toast from 'react-hot-toast';
 
 const AuthContext = createContext();
 
+const normalizeUser = (user) => {
+  if (!user) return null;
+  const normalizedId = user.id || user._id;
+  return {
+    ...user,
+    id: normalizedId,
+    _id: user._id || normalizedId
+  };
+};
+
 const initialState = {
   user: null,
   token: localStorage.getItem('token'),
   loading: true,
-  error: null
+  error: null,
+  unreadCount: 0
 };
 
 const authReducer = (state, action) => {
@@ -18,7 +29,7 @@ const authReducer = (state, action) => {
     case 'LOGIN_SUCCESS':
       return {
         ...state,
-        user: action.payload.user,
+        user: normalizeUser(action.payload.user),
         token: action.payload.token,
         loading: false,
         error: null
@@ -29,7 +40,8 @@ const authReducer = (state, action) => {
         user: null,
         token: null,
         loading: false,
-        error: action.payload
+        error: action.payload,
+        unreadCount: 0
       };
     case 'LOGOUT':
       return {
@@ -37,7 +49,8 @@ const authReducer = (state, action) => {
         user: null,
         token: null,
         loading: false,
-        error: null
+        error: null,
+        unreadCount: 0
       };
     case 'SET_LOADING':
       return {
@@ -47,7 +60,17 @@ const authReducer = (state, action) => {
     case 'UPDATE_PROFILE':
       return {
         ...state,
-        user: { ...state.user, ...action.payload }
+        user: normalizeUser({ ...state.user, ...action.payload })
+      };
+    case 'SET_UNREAD_COUNT':
+      return {
+        ...state,
+        unreadCount: action.payload
+      };
+    case 'INCREMENT_UNREAD':
+      return {
+        ...state,
+        unreadCount: state.unreadCount + 1
       };
     default:
       return state;
@@ -57,12 +80,27 @@ const authReducer = (state, action) => {
 export const AuthProvider = ({ children }) => {
   const [state, dispatch] = useReducer(authReducer, initialState);
 
-  const setupSocket = (token) => {
+  const refreshUnreadCount = useCallback(async () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      dispatch({ type: 'SET_UNREAD_COUNT', payload: 0 });
+      return;
+    }
+    try {
+      const res = await notificationsAPI.getUnreadCount();
+      dispatch({ type: 'SET_UNREAD_COUNT', payload: res.data.count || 0 });
+    } catch {
+      // Silently ignore badge refresh failures
+    }
+  }, []);
+
+  const setupSocket = useCallback((token) => {
     const socket = socketService.connect(token);
     if (socket) {
       socket.off('new_notification');
       socket.on('new_notification', (notification) => {
-        toast(notification.message, {
+        dispatch({ type: 'INCREMENT_UNREAD' });
+        toast(notification.message || notification.title, {
           icon: '🔔',
           duration: 5000,
           style: {
@@ -74,7 +112,21 @@ export const AuthProvider = ({ children }) => {
         });
       });
     }
-  };
+  }, []);
+
+  const persistSession = useCallback((token, user) => {
+    const normalized = normalizeUser(user);
+    localStorage.setItem('token', token);
+    if (normalized?.id) {
+      localStorage.setItem('userId', normalized.id);
+    }
+    dispatch({
+      type: 'LOGIN_SUCCESS',
+      payload: { user: normalized, token }
+    });
+    setupSocket(token);
+    refreshUnreadCount();
+  }, [setupSocket, refreshUnreadCount]);
 
   useEffect(() => {
     const initializeAuth = async () => {
@@ -82,13 +134,19 @@ export const AuthProvider = ({ children }) => {
       if (token) {
         try {
           const response = await authAPI.getProfile();
+          const user = normalizeUser(response.data);
+          if (user?.id) {
+            localStorage.setItem('userId', user.id);
+          }
           dispatch({
             type: 'LOGIN_SUCCESS',
-            payload: { user: response.data, token }
+            payload: { user, token }
           });
           setupSocket(token);
-        } catch (error) {
+          refreshUnreadCount();
+        } catch {
           localStorage.removeItem('token');
+          localStorage.removeItem('userId');
           dispatch({ type: 'LOGIN_FAILURE', payload: 'Invalid token' });
         }
       } else {
@@ -97,30 +155,19 @@ export const AuthProvider = ({ children }) => {
     };
 
     initializeAuth();
-  }, []);
+  }, [setupSocket, refreshUnreadCount]);
 
   const login = async (credentials) => {
     try {
       dispatch({ type: 'SET_LOADING', payload: true });
       const response = await authAPI.login(credentials);
       const { token, user } = response.data;
-      
-      localStorage.setItem('token', token);
-      localStorage.setItem('userId', user.id);
-      
-      dispatch({
-        type: 'LOGIN_SUCCESS',
-        payload: { user, token }
-      });
-      
-      setupSocket(token);
+      persistSession(token, user);
       return { success: true };
     } catch (error) {
-      dispatch({
-        type: 'LOGIN_FAILURE',
-        payload: error.response?.data?.error || 'Login failed'
-      });
-      return { success: false, error: error.response?.data?.error };
+      const message = error.response?.data?.error || 'Login failed';
+      dispatch({ type: 'LOGIN_FAILURE', payload: message });
+      return { success: false, error: message };
     }
   };
 
@@ -129,23 +176,26 @@ export const AuthProvider = ({ children }) => {
       dispatch({ type: 'SET_LOADING', payload: true });
       const response = await authAPI.register(userData);
       const { token, user } = response.data;
-      
-      localStorage.setItem('token', token);
-      localStorage.setItem('userId', user.id);
-      
-      dispatch({
-        type: 'LOGIN_SUCCESS',
-        payload: { user, token }
-      });
-      
-      setupSocket(token);
+      persistSession(token, user);
       return { success: true };
     } catch (error) {
-      dispatch({
-        type: 'LOGIN_FAILURE',
-        payload: error.response?.data?.error || 'Registration failed'
-      });
-      return { success: false, error: error.response?.data?.error };
+      const message = error.response?.data?.error || 'Registration failed';
+      dispatch({ type: 'LOGIN_FAILURE', payload: message });
+      return { success: false, error: message };
+    }
+  };
+
+  const googleLogin = async (credential) => {
+    try {
+      dispatch({ type: 'SET_LOADING', payload: true });
+      const response = await authAPI.googleLogin(credential);
+      const { token, user } = response.data;
+      persistSession(token, user);
+      return { success: true };
+    } catch (error) {
+      const message = error.response?.data?.error || 'Google sign-in failed';
+      dispatch({ type: 'LOGIN_FAILURE', payload: message });
+      return { success: false, error: message };
     }
   };
 
@@ -156,17 +206,12 @@ export const AuthProvider = ({ children }) => {
     dispatch({ type: 'LOGOUT' });
   };
 
-  const updateProfile = async (profileData) => {
-    try {
-      const response = await authAPI.updateProfile(profileData);
-      dispatch({
-        type: 'UPDATE_PROFILE',
-        payload: response.data.user
-      });
-      return { success: true };
-    } catch (error) {
-      return { success: false, error: error.response?.data?.error };
-    }
+  const updateProfile = (profileData) => {
+    dispatch({
+      type: 'UPDATE_PROFILE',
+      payload: profileData
+    });
+    return { success: true };
   };
 
   return (
@@ -174,8 +219,10 @@ export const AuthProvider = ({ children }) => {
       ...state,
       login,
       register,
+      googleLogin,
       logout,
-      updateProfile
+      updateProfile,
+      refreshUnreadCount
     }}>
       {children}
     </AuthContext.Provider>

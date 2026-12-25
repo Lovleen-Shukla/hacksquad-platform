@@ -13,6 +13,9 @@ require('dotenv').config();
 
 // Ensure models are available for direct use if needed in server.js (e.g., for socket.io message saving)
 const Message = require('./models/Message');
+const User = require('./models/User');
+const Team = require('./models/Team');
+const Review = require('./models/Review');
 
 const app = express();
 const server = http.createServer(app);
@@ -25,7 +28,9 @@ const io = socketIo(server, {
 
 // Middleware
 app.set('socketio', io); // Expose Socket.IO instance to routes
-app.use(helmet());
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' }
+}));
 app.use(compression());
 app.use(morgan('combined'));
 app.use(cors());
@@ -64,6 +69,23 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/teams', require('./routes/teams'));
 app.use('/api/messages', require('./routes/messages'));
 app.use('/api/notifications', require('./routes/notifications'));
+
+// Public platform stats for landing page
+app.get('/api/stats', async (req, res) => {
+  try {
+    const [hackers, teams, recruitingTeams, reviews, messages] = await Promise.all([
+      User.countDocuments(),
+      Team.countDocuments({ isPublic: true }),
+      Team.countDocuments({ isPublic: true, status: 'recruiting' }),
+      Review.countDocuments({ isPublic: true }),
+      Message.countDocuments()
+    ]);
+    res.json({ hackers, teams, recruitingTeams, reviews, messages });
+  } catch (error) {
+    console.error('Error fetching stats:', error);
+    res.status(500).json({ error: 'Failed to load stats' });
+  }
+});
 // =============================================================================
 
 // Socket.io connection handling

@@ -20,11 +20,16 @@ router.get('/', async (req, res) => {
       limit = 10
     } = req.query;
 
-    let query = { status, isPublic: true };
+    let query = { isPublic: true };
+    if (status) {
+      query.status = status;
+    }
 
     // Add filters
     if (skills) {
-      query.skillsNeeded = { $in: skills.split(',') };
+      query.skillsNeeded = {
+        $in: skills.split(',').map(s => new RegExp(s.trim(), 'i'))
+      };
     }
 
     if (experienceLevel) {
@@ -134,6 +139,7 @@ router.post('/:id/apply', auth, async (req, res) => {
       type: 'join_request',
       title: 'New Team Application',
       message: `${req.user.username} wants to join your team "${team.name}"`,
+      actionUrl: `/teams/${team._id}`,
       data: { teamId: team._id, applicationId: team.applications[team.applications.length - 1]._id }
     });
 
@@ -205,6 +211,7 @@ router.put('/:id/applications/:appId', auth, async (req, res) => {
       type: 'team_update',
       title: status === 'accepted' ? 'Application Accepted!' : 'Application Rejected',
       message: `Your application to join "${team.name}" has been ${status}`,
+      actionUrl: `/teams/${team._id}`,
       data: { teamId: team._id }
     });
 
@@ -382,6 +389,7 @@ router.put('/:teamId/members/:memberId', auth, async (req, res) => {
       type: 'team_update',
       title: 'Removed from Team',
       message: `You have been removed from the team "${team.name}" by ${req.user.username}.`,
+      actionUrl: `/teams/${team._id}`,
       data: { teamId: team._id }
     });
     await notification.save();
@@ -408,6 +416,68 @@ router.put('/:teamId/members/:memberId', auth, async (req, res) => {
       return res.status(400).json({ error: 'Invalid ID format.' });
     }
     res.status(500).json({ error: error.message || 'Server error removing member.' });
+  }
+});
+
+// Leave a team (non-leader members)
+router.delete('/:id/leave', auth, async (req, res) => {
+  try {
+    const team = await Team.findById(req.params.id);
+    if (!team) {
+      return res.status(404).json({ error: 'Team not found.' });
+    }
+    if (team.leader.toString() === req.user.id) {
+      return res.status(400).json({ error: 'Team leaders cannot leave their own team. Delete the team instead.' });
+    }
+    const before = team.members.length;
+    team.members = team.members.filter(m => m.user.toString() !== req.user.id);
+    if (team.members.length === before) {
+      return res.status(400).json({ error: 'You are not a member of this team.' });
+    }
+    if (team.status === 'full' && team.members.length < team.maxMembers) {
+      team.status = 'recruiting';
+    }
+    await team.save();
+
+    const notification = new Notification({
+      recipient: team.leader,
+      sender: req.user.id,
+      type: 'team_update',
+      title: 'Member Left Team',
+      message: `${req.user.username} left your team "${team.name}".`,
+      actionUrl: `/teams/${team._id}`,
+      data: { teamId: team._id }
+    });
+    await notification.save();
+
+    const io = req.app.get('socketio');
+    if (io) {
+      await notification.populate('sender', 'username profile.firstName profile.lastName profile.avatar');
+      io.to(`room_user_${team.leader}`).emit('new_notification', notification);
+    }
+
+    res.json({ message: 'You have left the team.' });
+  } catch (error) {
+    console.error('Error leaving team:', error);
+    res.status(500).json({ error: error.message || 'Server error leaving team.' });
+  }
+});
+
+// Delete a team (leader only)
+router.delete('/:id', auth, async (req, res) => {
+  try {
+    const team = await Team.findById(req.params.id);
+    if (!team) {
+      return res.status(404).json({ error: 'Team not found.' });
+    }
+    if (team.leader.toString() !== req.user.id) {
+      return res.status(403).json({ error: 'Only the team leader can delete this team.' });
+    }
+    await Team.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Team deleted successfully.' });
+  } catch (error) {
+    console.error('Error deleting team:', error);
+    res.status(500).json({ error: error.message || 'Server error deleting team.' });
   }
 });
 

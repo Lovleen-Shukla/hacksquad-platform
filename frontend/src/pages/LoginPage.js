@@ -1,13 +1,14 @@
 // src/pages/LoginPage.js
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import { Eye, EyeOff, Mail, Lock, Github, Linkedin } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
-import Input from '../components/Common/Input'; // Import our custom Input
-import Button from '../components/Common/Button'; // Import our custom Button
-import Loader from '../components/Common/Loader'; // Import our custom Loader
+import Input from '../components/Common/Input';
+import Button from '../components/Common/Button';
+import Loader from '../components/Common/Loader';
+import GoogleSignInButton from '../components/Auth/GoogleSignInButton';
 
 const LoginPage = () => {
   const [formData, setFormData] = useState({
@@ -15,9 +16,9 @@ const LoginPage = () => {
     password: ''
   });
   const [showPassword, setShowPassword] = useState(false);
-  const [localLoading, setLocalLoading] = useState(false); // Use a local loading state
-  
-  const { login } = useAuth(); // AuthContext already has a loading state, but local is good for form submission
+  const [localLoading, setLocalLoading] = useState(false);
+
+  const { login, googleLogin } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -30,33 +31,51 @@ const LoginPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLocalLoading(true);
-    
+
     const result = await login(formData);
-    
+
     if (result.success) {
       toast.success('Welcome back! 🎉');
       navigate('/dashboard');
     } else {
       toast.error(result.error || 'Login failed. Please check your credentials.');
     }
-    
+
     setLocalLoading(false);
   };
 
+  const handleGoogleCredential = useCallback(async (credential) => {
+    const result = await googleLogin(credential);
+    if (result.success) {
+      toast.success('Signed in with Google! 🎉');
+      navigate('/dashboard');
+    } else {
+      toast.error(result.error || 'Google sign-in failed.');
+    }
+  }, [googleLogin, navigate]);
+
+  const fillDemoCredentials = () => {
+    setFormData({
+      email: 'demo@hacksquad.dev',
+      password: 'Password123!'
+    });
+    toast.success('Demo credentials filled! Click Sign In.');
+  };
+
   return (
-    <div className="min-h-screen bg-[#04060a] flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-[#04060a] flex items-center justify-center p-4 pt-24 pb-12 relative overflow-hidden">
       {/* Dynamic Background Blobs */}
-      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-primary/10 rounded-full filter blur-[100px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[350px] h-[350px] bg-secondary/10 rounded-full filter blur-[100px] pointer-events-none"></div>
+      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] bg-primary/10 rounded-full filter blur-[110px] pointer-events-none"></div>
+      <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[380px] h-[380px] bg-secondary/10 rounded-full filter blur-[110px] pointer-events-none"></div>
 
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
         className="bg-slate-900/40 backdrop-blur-xl rounded-3xl p-8 w-full max-w-md
-                   border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.5)] overflow-hidden relative"
+                   border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.5)] overflow-hidden relative z-10"
       >
-        <div className="text-center mb-8 relative z-10">
+        <div className="text-center mb-7">
           <motion.h1
             initial={{ y: -10, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -68,7 +87,21 @@ const LoginPage = () => {
           <p className="text-mutedtext text-sm font-medium">Sign in to find your perfect hackathon team</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5 relative z-10">
+        {/* Google Sign-In */}
+        <GoogleSignInButton
+          onCredential={handleGoogleCredential}
+          text="signin_with"
+          label="Continue with Google"
+        />
+
+        {/* Divider */}
+        <div className="flex items-center my-6">
+          <div className="flex-1 h-px bg-white/10" />
+          <span className="px-3 text-xs uppercase tracking-widest text-slate-500 font-semibold">or</span>
+          <div className="flex-1 h-px bg-white/10" />
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
           <Input
             label="Email"
             id="email"
@@ -82,9 +115,17 @@ const LoginPage = () => {
           />
 
           <div>
-            <label htmlFor="password" className="block text-lighttext text-sm font-medium mb-2">
-              Password
-            </label>
+            <div className="flex items-center justify-between mb-2">
+              <label htmlFor="password" className="block text-lighttext text-sm font-medium">
+                Password
+              </label>
+              <Link
+                to="/forgot-password"
+                className="text-xs font-semibold text-secondary hover:text-cyan-300 hover:underline transition-colors"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500" />
               <input
@@ -101,6 +142,7 @@ const LoginPage = () => {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-lighttext transition-colors duration-200"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
@@ -116,7 +158,24 @@ const LoginPage = () => {
           </Button>
         </form>
 
-        <div className="mt-8 text-center relative z-10">
+        {/* Demo Account Quick-Fill */}
+        <div className="mt-6 p-3.5 rounded-2xl bg-primary/5 border border-primary/20 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-primary flex items-center gap-1">
+              <Sparkles className="h-3.5 w-3.5" /> Try Demo Account
+            </p>
+            <p className="text-xs text-slate-400 truncate mt-0.5">demo@hacksquad.dev • Password123!</p>
+          </div>
+          <button
+            type="button"
+            onClick={fillDemoCredentials}
+            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-primary/20 hover:bg-primary/30 text-indigo-200 border border-primary/30 transition-colors flex-shrink-0"
+          >
+            Fill
+          </button>
+        </div>
+
+        <div className="mt-7 text-center">
           <p className="text-mutedtext text-sm font-medium">
             Don't have an account?{' '}
             <Link to="/register" className="text-secondary hover:underline font-semibold transition-colors duration-200">
@@ -124,25 +183,6 @@ const LoginPage = () => {
             </Link>
           </p>
         </div>
-
-        {/* <div className="mt-10 pt-6 border-t border-white/20 relative z-10">
-          <div className="flex justify-center space-x-4">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="p-3 bg-white/10 hover:bg-white/20 rounded-xl transition-all duration-300 flex items-center justify-center"
-            >
-              <Github className="h-6 w-6 text-white" />
-            </motion.button>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="p-3 bg-white/10 hover:bg-white/20 rounded-xl transition-all duration-300 flex items-center justify-center"
-            >
-              <Linkedin className="h-6 w-6 text-white" />
-            </motion.button>
-          </div> */}
-        {/* </div> */}
       </motion.div>
     </div>
   );

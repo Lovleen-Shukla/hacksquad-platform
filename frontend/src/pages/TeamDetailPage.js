@@ -2,14 +2,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { teamsAPI } from '../services/api';
+import { teamsAPI, resolveAssetUrl } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Loader from '../components/Common/Loader';
 import Button from '../components/Common/Button';
 import {
   Users, Code, Lightbulb, Calendar, MapPin, Award,
-  User, // Used this icon for members' default avatar
-  MessageSquare, ClipboardCheck, Edit, Trash2 // ADDED Trash2 icon import
+  User, LogOut,
+  MessageSquare, ClipboardCheck, Edit, Trash2
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
@@ -18,7 +18,7 @@ import ChatBox from '../components/Chat/ChatBox';
 
 const TeamDetailPage = () => {
   const { id } = useParams();
-  const { user: currentUser, loading: authLoading } = useAuth(); // Renamed 'user' to 'currentUser' for clarity within this component
+  const { user: currentUser, loading: authLoading } = useAuth();
   const [team, setTeam] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -34,22 +34,18 @@ const TeamDetailPage = () => {
     setError(null);
     try {
       const response = await teamsAPI.getTeam(id);
-      const fetchedTeam = response.data; // Store fetched team to use immediately
+      const fetchedTeam = response.data;
       setTeam(fetchedTeam);
 
-      if (currentUser) { // Use currentUser from useAuth hook
-        const memberStatus = fetchedTeam.members.some(
-          (m) => m.user._id === currentUser.id
-        );
-        setIsMember(memberStatus);
-
-        const leaderStatus = fetchedTeam.leader._id === currentUser.id;
-        setIsLeader(leaderStatus);
-
-        const appliedStatus = fetchedTeam.applications.some(
-          (app) => app.user._id === currentUser.id && app.status === 'pending'
-        );
-        setHasApplied(appliedStatus);
+      if (currentUser) {
+        const uid = currentUser.id || currentUser._id;
+        setIsMember(fetchedTeam.members.some((m) => m.user._id === uid));
+        setIsLeader(fetchedTeam.leader._id === uid);
+        setHasApplied(fetchedTeam.applications.some((app) => app.user._id === uid && app.status === 'pending'));
+      } else {
+        setIsMember(false);
+        setIsLeader(false);
+        setHasApplied(false);
       }
 
     } catch (err) {
@@ -108,6 +104,32 @@ const TeamDetailPage = () => {
     } catch (err) {
       console.error('Failed to remove member:', err);
       toast.error(err.response?.data?.error || 'Failed to remove member.');
+    }
+  };
+
+  const handleLeaveTeam = async () => {
+    if (!window.confirm(`Are you sure you want to leave "${team.name}"?`)) {
+      return;
+    }
+    try {
+      const res = await teamsAPI.leaveTeam(id);
+      toast.success(res.data.message || 'You left the team.');
+      fetchTeamDetails();
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to leave team.');
+    }
+  };
+
+  const handleDeleteTeam = async () => {
+    if (!window.confirm(`Permanently delete team "${team.name}"? This cannot be undone.`)) {
+      return;
+    }
+    try {
+      await teamsAPI.deleteTeam(id);
+      toast.success('Team deleted.');
+      window.location.href = '/dashboard';
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to delete team.');
     }
   };
 
@@ -180,6 +202,13 @@ const TeamDetailPage = () => {
                 }`}></span>
                 {team.status.charAt(0).toUpperCase() + team.status.slice(1)}
               </span>
+              {!currentUser && team.status === 'recruiting' && (
+                <Link to="/login">
+                  <Button icon={ClipboardCheck} className="px-4 py-2 text-sm bg-gradient-to-r from-primary to-secondary border-none">
+                    Sign in to Apply
+                  </Button>
+                </Link>
+              )}
               {currentUser && !isMember && !hasApplied && team.status === 'recruiting' && (
                 <Button onClick={() => setShowApplyModal(true)} icon={ClipboardCheck} className="px-4 py-2 text-sm bg-gradient-to-r from-primary to-secondary border-none">
                   Apply to Join
@@ -190,12 +219,22 @@ const TeamDetailPage = () => {
                   <ClipboardCheck className="h-4 w-4" /> Application Pending
                 </span>
               )}
+              {currentUser && isMember && !isLeader && (
+                <Button variant="secondary" icon={LogOut} onClick={handleLeaveTeam} className="px-3.5 py-2 text-sm text-red-300 hover:bg-red-500/10 hover:border-red-500/30">
+                  Leave Team
+                </Button>
+              )}
               {isLeader && (
-                <Link to={`/teams/${team._id}/edit`}>
-                  <Button variant="outline" icon={Edit} className="px-4 py-2 text-sm border-white/10 hover:bg-white/5">
-                    Edit Team
+                <>
+                  <Link to={`/teams/${team._id}/edit`}>
+                    <Button variant="outline" icon={Edit} className="px-4 py-2 text-sm border-white/10 hover:bg-white/5">
+                      Edit Team
+                    </Button>
+                  </Link>
+                  <Button variant="secondary" icon={Trash2} onClick={handleDeleteTeam} className="px-3.5 py-2 text-sm text-red-400 hover:bg-red-500/10 hover:border-red-500/30">
+                    Delete
                   </Button>
-                </Link>
+                </>
               )}
             </div>
           </div>
@@ -256,7 +295,7 @@ const TeamDetailPage = () => {
               {team.projectIdea.features && team.projectIdea.features.length > 0 && (
                 <div className="border-t border-white/5 pt-4">
                   <h4 className="text-slate-500 text-[10px] font-bold uppercase tracking-wider mb-3">Key Features</h4>
-                  <ul className="list-disc list-inside text-slate-350 text-sm ml-2 space-y-1.5">
+                  <ul className="list-disc list-inside text-slate-300 text-sm ml-2 space-y-1.5">
                     {team.projectIdea.features.map((feature, index) => (
                       <li key={index}>{feature}</li>
                     ))}
@@ -276,7 +315,7 @@ const TeamDetailPage = () => {
                 <div key={member.user._id} className="relative bg-slate-950/40 border border-white/5 rounded-xl p-4 flex items-center gap-4 hover:border-primary/40 hover:bg-slate-950/70 transition-all duration-350 group/member">
                   <Link to={`/profile/${member.user._id}`} className="flex items-center gap-4 flex-grow">
                     {member.user.profile?.avatar ? (
-                      <img src={member.user.profile.avatar} alt="Avatar" className="w-11 h-11 rounded-full object-cover border border-primary/50 group-hover/member:border-primary transition-colors" />
+                      <img src={resolveAssetUrl(member.user.profile.avatar)} alt="Avatar" className="w-11 h-11 rounded-full object-cover border border-primary/50 group-hover/member:border-primary transition-colors bg-slate-800" />
                     ) : (
                       <div className="w-11 h-11 bg-slate-900 border border-white/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover/member:border-primary transition-colors">
                         <User className="h-5 w-5 text-slate-500" />
@@ -288,7 +327,7 @@ const TeamDetailPage = () => {
                     </div>
                   </Link>
                   {/* Remove Member Button (only for leader, not for self) */}
-                  {isLeader && member.user._id !== currentUser.id && (
+                  {isLeader && currentUser && member.user._id !== (currentUser.id || currentUser._id) && (
                     <Button
                       variant="secondary"
                       className="absolute top-2 right-2 p-1.5 rounded-full bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border-none"
@@ -355,7 +394,7 @@ const TeamDetailPage = () => {
                       </Link>
                       <p className="text-slate-500 text-xs mt-1">Applied: {format(new Date(app.appliedAt), 'MMM d, yyyy')}</p>
                       {app.message && (
-                        <p className="text-slate-350 text-sm italic mt-2.5 bg-slate-950/30 p-3 rounded-lg border border-white/5">"{app.message}"</p>
+                        <p className="text-slate-300 text-sm italic mt-2.5 bg-slate-950/30 p-3 rounded-lg border border-white/5">"{app.message}"</p>
                       )}
                     </div>
                     <div className="flex space-x-2 flex-shrink-0">

@@ -6,25 +6,23 @@ const SOCKET_URL = process.env.REACT_APP_SOCKET_URL || 'http://localhost:5000';
 class SocketService {
   constructor() {
     this.socket = null;
-    this.callbacks = {};
   }
 
   connect(token) {
+    if (this.socket && this.socket.connected) {
+      return this.socket;
+    }
+
     this.socket = io(SOCKET_URL, {
       auth: { token },
-      transports: ['websocket']
+      transports: ['websocket', 'polling']
     });
 
     this.socket.on('connect', () => {
-      console.log('Connected to server');
       const userId = localStorage.getItem('userId');
       if (userId) {
         this.socket.emit('join_user', userId);
       }
-    });
-
-    this.socket.on('disconnect', () => {
-      console.log('Disconnected from server');
     });
 
     this.socket.on('error', (error) => {
@@ -57,9 +55,9 @@ class SocketService {
     if (this.socket) {
       this.socket.emit('send_message', {
         teamId,
-        senderId: localStorage.getItem('userId'),
+        senderId: message.senderId || localStorage.getItem('userId'),
         content: message.content,
-        type: message.type
+        type: message.type || 'text'
       });
     }
   }
@@ -67,6 +65,16 @@ class SocketService {
   onNewMessage(callback) {
     if (this.socket) {
       this.socket.on('new_message', callback);
+    }
+  }
+
+  offNewMessage(callback) {
+    if (this.socket) {
+      if (callback) {
+        this.socket.off('new_message', callback);
+      } else {
+        this.socket.off('new_message');
+      }
     }
   }
 
@@ -95,7 +103,5 @@ class SocketService {
   }
 }
 
-
-
-const socketInstance = new SocketService(); // ✅ named export
+const socketInstance = new SocketService();
 export default socketInstance;

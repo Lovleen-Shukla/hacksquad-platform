@@ -52,6 +52,13 @@ const TeamCard = ({ team }) => {
         )}
 
         <div className="space-y-2.5 text-xs text-slate-400 mb-6 border-t border-white/5 pt-4">
+          {team.experienceLevel && (
+            <p className="flex items-center gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300">
+                {team.experienceLevel} level
+              </span>
+            </p>
+          )}
           <p className="flex items-center gap-2">
             <UserCheck className="h-4 w-4 text-secondary" />
             Leader: <span className="text-slate-200 font-medium">{leaderName}</span>
