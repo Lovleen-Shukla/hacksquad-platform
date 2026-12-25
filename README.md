@@ -168,8 +168,8 @@ hackSquad/
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/Lovleen-Shukla/hackteam-platform.git
-cd hackteam-platform
+git clone https://github.com/Lovleen-Shukla/hacksquad-platform.git
+cd hacksquad-platform
 ```
 
 ### 2. Configure Environment Variables
